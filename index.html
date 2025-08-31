@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>خريطة ديناميكية</title>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AlzaSyB1lsp64YTn3y0TB9akXwhj8WfBohVuzd0"></script>
+  </head>
+  <body>
+    <div id="map" style="height: 100vh;"></div>
+    <script>
+      async function fetchData() {
+        const response = await fetch('https://docs.google.com/spreadsheets/d/e/2PACX-1vT-
+2SHRI07OZAXfI3_pHgVDeodz013fAIB4BJM-
+LiepHlhD364DvcDfubC-gxwNwA/pub?
+gid=288901539&single=true&output=csv');
+        const text = await response.text();
+        const rows = text.split('\n').slice(1);
+        return rows.map(row => {
+          const [name, lat, lng, desc] = row.split(',');
+          return { name, lat: parseFloat(lat), lng: parseFloat(lng), desc };
+        });
+      }
+
+      async function initMap() {
+        const map = new google.maps.Map(document.getElementById('map'), {
+          zoom: 5,
+          center: { lat: 24.774265, lng: 46.738586 }
+        });
+
+        const locations = await fetchData();
+        locations.forEach(loc => {
+          const marker = new google.maps.Marker({
+            position: { lat: loc.lat, lng: loc.lng },
+            map,
+            title: loc.name
+          });
+
+          const info = new google.maps.InfoWindow({
+            content: `<strong>${loc.name}</strong><br>${loc.desc}`
+          });
+
+          marker.addListener('click', () => info.open(map, marker));
+        });
+      }
+
+      initMap();
+    </script>
+  </body>
+</html>
